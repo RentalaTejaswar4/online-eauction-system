@@ -1,0 +1,68 @@
+package com.eauction.controller;
+
+import java.util.List;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.eauction.dto.AuctionResponse;
+import com.eauction.dto.UserResponse;
+import com.eauction.entity.AuctionStatus;
+import com.eauction.service.AuctionService;
+import com.eauction.service.UserService;
+
+@RestController
+@RequestMapping("/api/admin")
+@PreAuthorize("hasRole('ADMIN')")
+public class AdminController {
+
+    private final UserService userService;
+    private final AuctionService auctionService;
+
+    public AdminController(UserService userService, AuctionService auctionService) {
+        this.userService = userService;
+        this.auctionService = auctionService;
+    }
+
+    @GetMapping("/users")
+    public List<UserResponse> getUsers() {
+        return userService.getAllUsers();
+    }
+
+    @PutMapping("/users/{userId}/status")
+    public UserResponse setUserStatus(@PathVariable Long userId, @RequestParam boolean active) {
+        return userService.setStatus(userId, active);
+    }
+
+    @DeleteMapping("/users/{userId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteUser(@PathVariable Long userId) {
+        userService.delete(userId);
+    }
+
+    @GetMapping("/auctions")
+    public Page<AuctionResponse> getAuctions(Pageable pageable) {
+        return auctionService.getAllForAdmin(pageable);
+    }
+
+    @PutMapping("/auctions/{auctionId}/approve")
+    public AuctionResponse approveAuction(@PathVariable Long auctionId, @RequestParam boolean approved) {
+        return auctionService.setApproval(auctionId, approved);
+    }
+
+    @DeleteMapping("/auctions/{auctionId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteAuction(@PathVariable Long auctionId) {
+        auctionService.adminCancel(auctionId);
+    }
+}

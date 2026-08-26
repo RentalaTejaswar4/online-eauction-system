@@ -1,0 +1,9 @@
+import api from './api'
+
+export const auctionService = {
+  list(params = {}) { return api.get('/auctions', { params }) },
+  getById(id) { return api.get(`/auctions/${id}`) },
+  getBids(id) { return api.get(`/auctions/${id}/bids`) },
+  placeBid(id, amount) { return api.post(`/auctions/${id}/bids`, { amount: Number(amount) }) },
+  create(details) { return api.post('/auctions', details) },
+}

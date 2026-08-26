@@ -1,0 +1,15 @@
+# Java / Maven
+backend/target/
+*.class
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+
+# Local environment files
+.env
+*.env.local
+
+# IDE
+.idea/
+.vscode/*.log

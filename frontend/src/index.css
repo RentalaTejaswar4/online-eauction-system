@@ -1,0 +1,4 @@
+:root { --paper: #f7f3ed; --white: #fffdf9; --ink: #20201d; --muted: #77736d; --line: #dcd7ce; --coral: #e7523d; --ochre: #d9a441; --blush: #f0dfd2; --lime: #a8b844; --sans: 'Manrope', sans-serif; --serif: 'Fraunces', Georgia, serif; --mono: 'DM Mono', monospace; color: var(--ink); background: var(--paper); font-family: var(--sans); font-synthesis: none; text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; }
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; }
+button, input { font-family: inherit; }
