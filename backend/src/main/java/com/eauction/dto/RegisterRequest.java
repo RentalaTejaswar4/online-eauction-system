@@ -2,6 +2,7 @@ package com.eauction.dto;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 public record RegisterRequest(
@@ -9,5 +10,6 @@ public record RegisterRequest(
         @NotBlank @Email @Size(max = 120) String email,
         @NotBlank @Size(min = 8, max = 72) String password,
         @NotBlank @Size(max = 80) String firstName,
-        @NotBlank @Size(max = 80) String lastName) {
+        @NotBlank @Size(max = 80) String lastName,
+        @NotBlank @Pattern(regexp = "BUYER|SELLER") String accountType) {
 }

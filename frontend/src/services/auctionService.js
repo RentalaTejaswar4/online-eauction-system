@@ -6,4 +6,5 @@ export const auctionService = {
   getBids(id) { return api.get(`/auctions/${id}/bids`) },
   placeBid(id, amount) { return api.post(`/auctions/${id}/bids`, { amount: Number(amount) }) },
   create(details) { return api.post('/auctions', details) },
+  delete(id) { return api.delete(`/auctions/${id}`) },
 }

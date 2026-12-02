@@ -1,8 +1,12 @@
 package com.eauction.service;
 
+import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -18,6 +22,7 @@ import com.eauction.exception.ResourceNotFoundException;
 import com.eauction.repository.AuctionRepository;
 import com.eauction.repository.BidRepository;
 import com.eauction.repository.CategoryRepository;
+import com.eauction.repository.WatchlistRepository;
 
 @Service
 @Transactional
@@ -26,13 +31,23 @@ public class AuctionService {
     private final AuctionRepository auctionRepository;
     private final CategoryRepository categoryRepository;
     private final BidRepository bidRepository;
+    private final WatchlistRepository watchlistRepository;
 
     public AuctionService(AuctionRepository auctionRepository,
             CategoryRepository categoryRepository,
             BidRepository bidRepository) {
+        this(auctionRepository, categoryRepository, bidRepository, null);
+    }
+
+    @Autowired
+    public AuctionService(AuctionRepository auctionRepository,
+            CategoryRepository categoryRepository,
+            BidRepository bidRepository,
+            WatchlistRepository watchlistRepository) {
         this.auctionRepository = auctionRepository;
         this.categoryRepository = categoryRepository;
         this.bidRepository = bidRepository;
+        this.watchlistRepository = watchlistRepository;
     }
 
     public AuctionResponse create(AuctionRequest request, User seller) {
@@ -71,6 +86,42 @@ public class AuctionService {
         return auctionRepository.findAllByOrderByCreatedAtDesc(pageable).map(this::toResponse);
     }
 
+    public void createDemoAuctionsIfNeeded(User seller) {
+        long totalAuctions = auctionRepository.count();
+        final long minimumDemoAuctions = 6L;
+        if (totalAuctions >= minimumDemoAuctions) {
+            return;
+        }
+
+        List<Category> categories = categoryRepository.findAll();
+        if (categories.isEmpty()) {
+            return;
+        }
+
+        List<Auction> demoAuctions = new ArrayList<>();
+        Instant now = Instant.now();
+        for (int index = 0; index < categories.size() && demoAuctions.size() < minimumDemoAuctions - totalAuctions; index++) {
+            Category category = categories.get(index);
+            Auction auction = Auction.create();
+            auction.setSeller(seller);
+            auction.setCategory(category);
+            auction.setTitle("Demo " + category.getName() + " Auction " + (index + 1));
+            auction.setDescription("Sample auction created for " + seller.getUsername() + " to showcase the " + category.getName() + " catalog.");
+            auction.setImageUrl("https://images.unsplash.com/photo-1493246507139-91e8fad9978e?auto=format&fit=crop&w=1200&q=80");
+            auction.setStartingPrice(new BigDecimal("1000").add(BigDecimal.valueOf(index * 250L)));
+            auction.setMinimumBidIncrement(new BigDecimal("50"));
+            auction.setStartTime(now.minusSeconds(300));
+            auction.setEndTime(now.plusSeconds((3L + index) * 86400L));
+            auction.setStatus(AuctionStatus.ACTIVE);
+            auction.setApproved(true);
+            demoAuctions.add(auction);
+        }
+
+        if (!demoAuctions.isEmpty()) {
+            auctionRepository.saveAll(demoAuctions);
+        }
+    }
+
     public AuctionResponse setApproval(Long auctionId, boolean approved) {
         Auction auction = getAuction(auctionId);
         auction.setApproved(approved);
@@ -90,6 +141,30 @@ public class AuctionService {
         auction.setStatus(AuctionStatus.CANCELLED);
     }
 
+    public void adminDeleteAuction(Long auctionId) {
+        Auction auction = getAuction(auctionId);
+        deleteAuctionAndRelations(auction);
+    }
+
+    public void adminTerminateAll() {
+        for (Auction auction : auctionRepository.findAll()) {
+            if (auction.getStatus() != AuctionStatus.CANCELLED) {
+                auction.setStatus(AuctionStatus.CANCELLED);
+            }
+        }
+        auctionRepository.flush();
+    }
+
+    public void adminDeleteAll() {
+        if (bidRepository != null) {
+            bidRepository.deleteAllInBatch();
+        }
+        if (watchlistRepository != null) {
+            watchlistRepository.deleteAllInBatch();
+        }
+        auctionRepository.deleteAllInBatch();
+    }
+
     public AuctionResponse update(Long auctionId, AuctionRequest request, User seller) {
         Auction auction = getAuction(auctionId);
         ensureOwner(auction, seller);
@@ -104,10 +179,15 @@ public class AuctionService {
     public void delete(Long auctionId, User seller) {
         Auction auction = getAuction(auctionId);
         ensureOwner(auction, seller);
-        if (auction.getStatus() != AuctionStatus.UPCOMING || !Instant.now().isBefore(auction.getStartTime())) {
-            throw new IllegalStateException("Only auctions that have not started can be cancelled");
+        deleteAuctionAndRelations(auction);
+    }
+
+    private void deleteAuctionAndRelations(Auction auction) {
+        bidRepository.deleteByAuctionId(auction.getId());
+        if (watchlistRepository != null) {
+            watchlistRepository.deleteByAuctionId(auction.getId());
         }
-        auction.setStatus(AuctionStatus.CANCELLED);
+        auctionRepository.delete(auction);
     }
 
     private void applyRequest(Auction auction, AuctionRequest request, Category category) {

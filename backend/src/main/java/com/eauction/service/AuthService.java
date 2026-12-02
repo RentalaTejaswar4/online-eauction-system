@@ -29,15 +29,17 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
+    private final AuctionService auctionService;
 
     public AuthService(UserRepository userRepository, RoleRepository roleRepository,
             PasswordEncoder passwordEncoder, AuthenticationManager authenticationManager,
-            JwtService jwtService) {
+            JwtService jwtService, AuctionService auctionService) {
         this.userRepository = userRepository;
         this.roleRepository = roleRepository;
         this.passwordEncoder = passwordEncoder;
         this.authenticationManager = authenticationManager;
         this.jwtService = jwtService;
+        this.auctionService = auctionService;
     }
 
     public AuthResponse register(RegisterRequest request) {
@@ -47,11 +49,12 @@ public class AuthService {
         if (userRepository.existsByEmailIgnoreCase(request.email())) {
             throw new DuplicateResourceException("Email is already registered");
         }
-        Role buyerRole = roleRepository.findByName(RoleName.BUYER)
-                .orElseThrow(() -> new IllegalStateException("Default BUYER role is not configured"));
+        RoleName roleName = RoleName.valueOf(request.accountType());
+        Role accountRole = roleRepository.findByName(roleName)
+            .orElseThrow(() -> new IllegalStateException("Default account role is not configured"));
         User user = new User(request.username().trim(), request.email().trim().toLowerCase(),
                 passwordEncoder.encode(request.password()), request.firstName().trim(), request.lastName().trim());
-        user.setRoles(Set.of(buyerRole));
+        user.setRoles(Set.of(accountRole));
         return toResponse(userRepository.save(user));
     }
 
@@ -60,6 +63,7 @@ public class AuthService {
         Authentication authentication = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(request.username(), request.password()));
         User user = (User) authentication.getPrincipal();
+        auctionService.createDemoAuctionsIfNeeded(user);
         return toResponse(user);
     }
 

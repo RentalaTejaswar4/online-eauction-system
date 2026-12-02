@@ -55,6 +55,19 @@ public class BidService {
                 .toList();
     }
 
+    @Transactional(readOnly = true)
+    public List<BidResponse> getAllBidsForAdmin() {
+        return bidRepository.findAllByOrderByPlacedAtDesc().stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
+    public void deleteBid(Long bidId) {
+        Bid bid = bidRepository.findById(bidId)
+                .orElseThrow(() -> new ResourceNotFoundException("Bid not found: " + bidId));
+        bidRepository.delete(bid);
+    }
+
     private void validateBid(Auction auction, BigDecimal amount, User bidder) {
         Instant now = Instant.now();
         if (!auction.isApproved() || auction.getStatus() != AuctionStatus.ACTIVE) {
@@ -77,6 +90,6 @@ public class BidService {
     private BidResponse toResponse(Bid bid) {
         return new BidResponse(
                 bid.getId(), bid.getAmount(), bid.getPlacedAt(), bid.getAuction().getId(),
-                bid.getBidder().getId(), bid.getBidder().getUsername());
+                bid.getBidder().getId(), bid.getBidder().getUsername(), bid.getAuction().getStatus());
     }
 }

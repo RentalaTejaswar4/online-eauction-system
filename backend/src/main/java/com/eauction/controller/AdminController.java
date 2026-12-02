@@ -16,9 +16,11 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.eauction.dto.AuctionResponse;
+import com.eauction.dto.BidResponse;
 import com.eauction.dto.UserResponse;
 import com.eauction.entity.AuctionStatus;
 import com.eauction.service.AuctionService;
+import com.eauction.service.BidService;
 import com.eauction.service.UserService;
 
 @RestController
@@ -28,10 +30,12 @@ public class AdminController {
 
     private final UserService userService;
     private final AuctionService auctionService;
+    private final BidService bidService;
 
-    public AdminController(UserService userService, AuctionService auctionService) {
+    public AdminController(UserService userService, AuctionService auctionService, BidService bidService) {
         this.userService = userService;
         this.auctionService = auctionService;
+        this.bidService = bidService;
     }
 
     @GetMapping("/users")
@@ -63,6 +67,29 @@ public class AdminController {
     @DeleteMapping("/auctions/{auctionId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteAuction(@PathVariable Long auctionId) {
-        auctionService.adminCancel(auctionId);
+        auctionService.adminDeleteAuction(auctionId);
+    }
+
+    @DeleteMapping("/auctions/terminate-all")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void terminateAllAuctions() {
+        auctionService.adminTerminateAll();
+    }
+
+    @DeleteMapping("/auctions")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteAllAuctions() {
+        auctionService.adminDeleteAll();
+    }
+
+    @GetMapping("/bids")
+    public List<BidResponse> getBids() {
+        return bidService.getAllBidsForAdmin();
+    }
+
+    @DeleteMapping("/bids/{bidId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteBid(@PathVariable Long bidId) {
+        bidService.deleteBid(bidId);
     }
 }

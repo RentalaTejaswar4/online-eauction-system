@@ -1,0 +1,5 @@
+.auction-delete-control { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.auction-delete-button { padding: 10px 12px; border: 1px solid #b83a32; background: transparent; color: #b83a32; cursor: pointer; font: 700 10px var(--sans); letter-spacing: .06em; text-transform: uppercase; }
+.auction-delete-button:hover:not(:disabled) { background: #b83a32; color: var(--paper); }
+.auction-delete-button:disabled { cursor: wait; opacity: .6; }
+.auction-delete-error { color: #b83a32; font-size: 11px; }
