@@ -45,6 +45,9 @@ public class User implements UserDetails {
     @Column(nullable = false)
     private boolean active = true;
 
+    @Column(nullable = false, columnDefinition = "boolean default true")
+    private boolean emailVerified = true;
+
     @Column(nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -121,6 +124,14 @@ public class User implements UserDetails {
         return active;
     }
 
+    public boolean isEmailVerified() {
+        return emailVerified;
+    }
+
+    public void setEmailVerified(boolean emailVerified) {
+        this.emailVerified = emailVerified;
+    }
+
     public void setActive(boolean active) {
         this.active = active;
     }
@@ -161,6 +172,6 @@ public class User implements UserDetails {
 
     @Override
     public boolean isEnabled() {
-        return active;
+        return active && emailVerified;
     }
 }

@@ -5,8 +5,10 @@ import java.util.stream.Stream;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.mail.MailException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.authentication.DisabledException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -45,6 +47,12 @@ public class GlobalExceptionHandler {
         return response(HttpStatus.UNAUTHORIZED, "Authentication is required");
     }
 
+    @ExceptionHandler(DisabledException.class)
+    public ResponseEntity<ApiErrorResponse> handleDisabledAccount(DisabledException exception) {
+        return response(HttpStatus.FORBIDDEN,
+                "This account is disabled or its email address has not been verified.");
+    }
+
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<ApiErrorResponse> handleAccessDenied(AccessDeniedException exception) {
         return response(HttpStatus.FORBIDDEN, "You do not have permission to perform this action");
@@ -77,6 +85,12 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ApiErrorResponse> handleDataIntegrity(DataIntegrityViolationException exception) {
         return response(HttpStatus.CONFLICT, "The request conflicts with existing data");
+    }
+
+    @ExceptionHandler(MailException.class)
+    public ResponseEntity<ApiErrorResponse> handleMailDelivery(MailException exception) {
+        return response(HttpStatus.SERVICE_UNAVAILABLE,
+                "The email could not be sent. Check the email service configuration or contact support.");
     }
 
     @ExceptionHandler(Exception.class)

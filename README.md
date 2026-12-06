@@ -4,7 +4,7 @@ A full-stack online auction platform built with React and Spring Boot. Buyers ca
 
 ## Features
 
-- JWT authentication with BCrypt password hashing
+- JWT authentication with BCrypt password hashing and email verification before first sign-in
 - Role-based access for `ADMIN`, `SELLER`, and `BUYER`
 - Auction lifecycle: `UPCOMING`, `ACTIVE`, `ENDED`, and `CANCELLED`
 - Auction search, category filtering, status filtering, and sorting
@@ -64,6 +64,28 @@ $env:DB_PASSWORD="your_mysql_password"
 $env:JWT_SECRET="a-long-random-secret-at-least-32-characters"
 ```
 
+Verification and password-reset links can be sent to Gmail, Outlook, company, school, or other valid email addresses. The backend uses one configurable SMTP sender; recipients are not restricted to the sender's provider. Gmail is the default sender; set the account credentials in the backend terminal before starting the backend:
+
+```powershell
+$env:SMTP_HOST="smtp.gmail.com"
+$env:SMTP_PORT="587"
+$env:SMTP_USERNAME="your_sender_email@gmail.com"
+$env:SMTP_PASSWORD="your_provider_app_password"
+$env:MAIL_FROM="your_sender_email@gmail.com"
+$env:FRONTEND_URL="http://localhost:5173"
+```
+
+To send from Gmail, enable 2-Step Verification and create an App Password for this application. Use that App Password as `SMTP_PASSWORD`, not your regular Google password. To send from another provider, override `SMTP_HOST` and `SMTP_PORT` with its SMTP settings. Common hosts:
+
+| Provider | SMTP host | Port |
+| --- | --- | --- |
+| Gmail | `smtp.gmail.com` | `587` |
+| Personal Outlook.com | `smtp-mail.outlook.com` | `587` |
+| Microsoft 365 | `smtp.office365.com` | `587` |
+| Organization | Use the SMTP host supplied by your mail administrator | Usually `587` |
+
+Port `587` uses STARTTLS by default. For a provider that requires implicit TLS on port `465`, set `$env:SMTP_PORT="465"`, `$env:SMTP_STARTTLS="false"`, and `$env:SMTP_SSL="true"`. Use an app password where required, and ensure SMTP AUTH is enabled. Some organization accounts require OAuth2 or a mail relay instead of username/password SMTP; those require provider-specific credentials/configuration. Keep credentials in environment variables and never commit them. Email verification links expire after 24 hours; password-reset links expire after 30 minutes.
+
 Run the backend:
 
 ```powershell
@@ -104,6 +126,9 @@ npm run build
 
 - `POST /api/auth/register`
 - `POST /api/auth/login`
+- `POST /api/auth/verify-email`
+- `POST /api/auth/forgot-password`
+- `POST /api/auth/reset-password`
 
 ### Users
 
@@ -136,15 +161,19 @@ npm run build
 ### Administration
 
 - `GET /api/admin/users`
+- `PUT /api/admin/users/{id}` — update name, email, and roles; changed email addresses require verification
 - `PUT /api/admin/users/{id}/status`
+- `POST /api/admin/users/{id}/password-reset`
 - `DELETE /api/admin/users/{id}`
 - `GET /api/admin/auctions`
 - `PUT /api/admin/auctions/{id}/approve`
 - `DELETE /api/admin/auctions/{id}`
 
+Admin user actions are restricted to administrators. The last administrator cannot be removed or deactivated, admins cannot disable or delete their own account, and accounts with auction or bid history must be deactivated rather than permanently deleted.
+
 ## Current Test Coverage
 
-The backend includes unit tests for bid placement, minimum increments, seller self-bidding, bids after an auction ends, scheduled auction ending, and winner assignment.
+The backend includes unit tests for bid placement, minimum increments, seller self-bidding, bids after an auction ends, scheduled auction ending, winner assignment, email verification, and password reset tokens.
 
 ## Screenshots
 

@@ -21,5 +21,7 @@ public interface BidRepository extends JpaRepository<Bid, Long> {
 
     long countByBidderId(Long bidderId);
 
+    boolean existsByBidderId(Long bidderId);
+
     long deleteByAuctionId(Long auctionId);
 }

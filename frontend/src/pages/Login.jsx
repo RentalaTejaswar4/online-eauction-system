@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import useAuth from '../hooks/useAuth'
 import { errorMessage } from '../utils/errorMessage'
+import PasswordInput from '../components/PasswordInput'
 
 export default function Login() {
   const [credentials, setCredentials] = useState({ username: '', password: '' })
@@ -17,5 +18,5 @@ export default function Login() {
     catch (error) { setError(errorMessage(error, 'Those credentials did not match an account.')) }
   }
 
-  return <main className="auth-page"><div className="auth-intro"><p className="eyebrow">WELCOME BACK</p><h1>The floor is<br /><em>open.</em></h1><p>Sign in to follow your bids and make your next move.</p></div><form className="auth-form" onSubmit={handleSubmit}><label>Username<input required value={credentials.username} onChange={(event) => setCredentials({ ...credentials, username: event.target.value })} /></label><label>Password<input required type="password" value={credentials.password} onChange={(event) => setCredentials({ ...credentials, password: event.target.value })} /></label>{error && <p className="error-message">{error}</p>}<button className="button button-dark" type="submit">Sign in <span>→</span></button><p className="form-foot">New to the house? <Link to="/register">Create an account</Link></p><p className="form-foot"><Link to="/admin-login">Administrator sign in</Link></p></form></main>
+  return <main className="auth-page"><div className="auth-intro"><p className="eyebrow">WELCOME BACK</p><h1>The floor is<br /><em>open.</em></h1><p>Sign in to follow your bids and make your next move.</p></div><form className="auth-form" onSubmit={handleSubmit}><label htmlFor="login-username">Username<input id="login-username" autoComplete="username" required value={credentials.username} onChange={(event) => setCredentials({ ...credentials, username: event.target.value })} /></label><PasswordInput id="login-password" label="Password" autoComplete="current-password" required value={credentials.password} onChange={(event) => setCredentials({ ...credentials, password: event.target.value })} />{error && <p className="error-message" role="alert">{error}</p>}<button className="button button-dark" type="submit">Sign in <span>→</span></button><p className="form-foot"><Link to="/forgot-password">Forgot your password?</Link></p><p className="form-foot">New to the house? <Link to="/register">Create an account</Link></p><p className="form-foot"><Link to="/admin-login">Administrator sign in</Link></p></form></main>
 }

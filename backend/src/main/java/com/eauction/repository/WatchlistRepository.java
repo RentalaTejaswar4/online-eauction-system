@@ -12,6 +12,8 @@ public interface WatchlistRepository extends JpaRepository<Watchlist, Long> {
 
     boolean existsByUserIdAndAuctionId(Long userId, Long auctionId);
 
+    boolean existsByUserId(Long userId);
+
     void deleteByUserIdAndAuctionId(Long userId, Long auctionId);
 
     long deleteByAuctionId(Long auctionId);

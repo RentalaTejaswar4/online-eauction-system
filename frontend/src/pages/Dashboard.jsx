@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import AuctionDeleteButton from '../components/AuctionDeleteButton'
+import AdminUserManagement from '../components/AdminUserManagement'
 import useAuth from '../hooks/useAuth'
 import { dashboardService } from '../services/dashboardService'
 import './Dashboard.css'
@@ -9,7 +10,7 @@ function Stat({ label, value }) { return <div className="dashboard-stat"><span>{
 
 export default function Dashboard() {
   const { user } = useAuth()
-  const role = user?.roles?.[0] || 'BUYER'
+  const role = user?.roles?.includes('ADMIN') ? 'ADMIN' : user?.roles?.[0] || 'BUYER'
   const [data, setData] = useState({ bids: [], auctions: [], users: [], bidsError: '' })
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -114,6 +115,18 @@ export default function Dashboard() {
                 <Stat label="All auctions" value={data.auctions.length} />
                 <Stat label="Active lots" value={data.auctions.filter((auction) => auction.status === 'ACTIVE').length} />
               </div>
+              <AdminUserManagement
+                users={data.users}
+                currentAdminId={user?.id}
+                onUserUpdated={(updatedUser) => setData((current) => ({
+                  ...current,
+                  users: current.users.map((item) => item.id === updatedUser.id ? updatedUser : item),
+                }))}
+                onUserDeleted={(userId) => setData((current) => ({
+                  ...current,
+                  users: current.users.filter((item) => item.id !== userId),
+                }))}
+              />
               <DashboardTable title="Recent auctions" items={data.auctions} onAuctionDeleted={removeDeletedAuction} />
               <div className="dashboard-list">
                 <div className="dashboard-list-heading"><p className="eyebrow">MODERATION</p><h2>All bids</h2></div>

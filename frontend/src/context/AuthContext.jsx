@@ -17,10 +17,7 @@ export function AuthProvider({ children }) {
 
   async function register(details) {
     const { data } = await api.post('/auth/register', details)
-    localStorage.setItem('eauction_token', data.token)
-    const nextUser = { id: data.userId, username: data.username, roles: data.roles }
-    localStorage.setItem('eauction_user', JSON.stringify(nextUser)); setUser(nextUser)
-    return nextUser
+    return data
   }
 
   function logout() { localStorage.removeItem('eauction_token'); localStorage.removeItem('eauction_user'); setUser(null) }

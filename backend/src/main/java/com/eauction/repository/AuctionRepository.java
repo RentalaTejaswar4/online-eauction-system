@@ -18,6 +18,14 @@ import com.eauction.entity.AuctionStatus;
 
 public interface AuctionRepository extends JpaRepository<Auction, Long> {
 
+    @Query("select count(auction) from Auction auction left join auction.winner winner "
+            + "where auction.seller.id = :userId or winner.id = :userId")
+    long countReferencesToUser(@Param("userId") Long userId);
+
+    default boolean existsBySellerOrWinnerId(Long userId) {
+        return countReferencesToUser(userId) > 0;
+    }
+
     Page<Auction> findByApprovedTrueAndStatus(AuctionStatus status, Pageable pageable);
 
     Page<Auction> findBySellerId(Long sellerId, Pageable pageable);

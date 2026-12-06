@@ -10,6 +10,7 @@ public record UserResponse(
         String firstName,
         String lastName,
         boolean active,
+        boolean emailVerified,
         Set<String> roles,
         Instant createdAt) {
 }

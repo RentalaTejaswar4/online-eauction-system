@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.eauction.dto.AuthResponse;
 import com.eauction.dto.LoginRequest;
+import com.eauction.dto.MessageResponse;
 import com.eauction.dto.RegisterRequest;
 import com.eauction.entity.Role;
 import com.eauction.entity.RoleName;
@@ -30,19 +31,22 @@ public class AuthService {
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
     private final AuctionService auctionService;
+    private final EmailVerificationService emailVerificationService;
 
     public AuthService(UserRepository userRepository, RoleRepository roleRepository,
             PasswordEncoder passwordEncoder, AuthenticationManager authenticationManager,
-            JwtService jwtService, AuctionService auctionService) {
+            JwtService jwtService, AuctionService auctionService,
+            EmailVerificationService emailVerificationService) {
         this.userRepository = userRepository;
         this.roleRepository = roleRepository;
         this.passwordEncoder = passwordEncoder;
         this.authenticationManager = authenticationManager;
         this.jwtService = jwtService;
         this.auctionService = auctionService;
+        this.emailVerificationService = emailVerificationService;
     }
 
-    public AuthResponse register(RegisterRequest request) {
+    public MessageResponse register(RegisterRequest request) {
         if (userRepository.existsByUsername(request.username())) {
             throw new DuplicateResourceException("Username is already registered");
         }
@@ -54,8 +58,11 @@ public class AuthService {
             .orElseThrow(() -> new IllegalStateException("Default account role is not configured"));
         User user = new User(request.username().trim(), request.email().trim().toLowerCase(),
                 passwordEncoder.encode(request.password()), request.firstName().trim(), request.lastName().trim());
+        user.setEmailVerified(false);
         user.setRoles(Set.of(accountRole));
-        return toResponse(userRepository.save(user));
+        User savedUser = userRepository.save(user);
+        emailVerificationService.sendVerificationEmail(savedUser);
+        return new MessageResponse("A verification link has been sent to your email address.");
     }
 
     @Transactional(readOnly = true)
