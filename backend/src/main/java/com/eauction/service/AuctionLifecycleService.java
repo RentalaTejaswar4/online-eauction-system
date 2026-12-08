@@ -8,6 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.eauction.entity.Auction;
 import com.eauction.entity.AuctionStatus;
+import com.eauction.entity.PaymentStatus;
 import com.eauction.repository.AuctionRepository;
 import com.eauction.repository.BidRepository;
 
@@ -49,7 +50,12 @@ public class AuctionLifecycleService {
                             && !now.isBefore(auction.getEndTime())) {
                         auction.setStatus(AuctionStatus.ENDED);
                         bidRepository.findTopByAuctionIdOrderByAmountDescPlacedAtAsc(auction.getId())
-                                .ifPresent(highestBid -> auction.setWinner(highestBid.getBidder()));
+                                .ifPresentOrElse(
+                                        highestBid -> {
+                                            auction.setWinner(highestBid.getBidder());
+                                            auction.setPaymentStatus(PaymentStatus.PENDING);
+                                        },
+                                        () -> auction.setPaymentStatus(PaymentStatus.NOT_DUE));
                     }
                 });
     }

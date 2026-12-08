@@ -36,6 +36,8 @@ public interface AuctionRepository extends JpaRepository<Auction, Long> {
 
     List<Auction> findByStatusAndStartTimeLessThanEqual(AuctionStatus status, Instant startTime);
 
+    List<Auction> findByWinnerIdAndStatusOrderByEndTimeDesc(Long winnerId, AuctionStatus status);
+
     List<Auction> findBySellerIdOrderByCreatedAtDesc(Long sellerId);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)

@@ -1,5 +1,7 @@
 package com.eauction.controller;
 
+import java.util.List;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort.Direction;
@@ -20,8 +22,10 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.eauction.dto.AuctionRequest;
 import com.eauction.dto.AuctionResponse;
+import com.eauction.dto.WonAuctionResponse;
 import com.eauction.entity.AuctionStatus;
 import com.eauction.entity.User;
+import com.eauction.service.AuctionPaymentService;
 import com.eauction.service.AuctionService;
 
 import jakarta.validation.Valid;
@@ -31,9 +35,11 @@ import jakarta.validation.Valid;
 public class AuctionController {
 
     private final AuctionService auctionService;
+    private final AuctionPaymentService auctionPaymentService;
 
-    public AuctionController(AuctionService auctionService) {
+    public AuctionController(AuctionService auctionService, AuctionPaymentService auctionPaymentService) {
         this.auctionService = auctionService;
+        this.auctionPaymentService = auctionPaymentService;
     }
 
     @GetMapping
@@ -48,6 +54,19 @@ public class AuctionController {
     @GetMapping("/{auctionId}")
     public AuctionResponse getById(@PathVariable Long auctionId) {
         return auctionService.getById(auctionId);
+    }
+
+    @GetMapping("/won")
+    @PreAuthorize("hasRole('BUYER')")
+    public List<WonAuctionResponse> getWonAuctions(@AuthenticationPrincipal User buyer) {
+        return auctionPaymentService.getWonAuctions(requireUser(buyer).getId());
+    }
+
+    @PostMapping("/{auctionId}/demo-payment")
+    @PreAuthorize("hasRole('BUYER')")
+    public WonAuctionResponse simulatePayment(@PathVariable Long auctionId,
+            @AuthenticationPrincipal User buyer) {
+        return auctionPaymentService.simulatePayment(auctionId, requireUser(buyer));
     }
 
     @GetMapping("/mine")

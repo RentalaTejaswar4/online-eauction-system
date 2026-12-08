@@ -4,6 +4,7 @@ import AuctionDeleteButton from '../components/AuctionDeleteButton'
 import AdminUserManagement from '../components/AdminUserManagement'
 import useAuth from '../hooks/useAuth'
 import { dashboardService } from '../services/dashboardService'
+import { errorMessage } from '../utils/errorMessage'
 import './Dashboard.css'
 
 function Stat({ label, value }) { return <div className="dashboard-stat"><span>{label}</span><strong>{value}</strong></div> }
@@ -16,6 +17,8 @@ export default function Dashboard() {
   const [error, setError] = useState('')
   const [actionBusy, setActionBusy] = useState(false)
   const [actionMessage, setActionMessage] = useState('')
+  const [reviewingAuctionId, setReviewingAuctionId] = useState(null)
+  const [approvalFeedback, setApprovalFeedback] = useState(null)
 
   const loadDashboard = useCallback(() => {
     const request = role === 'ADMIN'
@@ -37,7 +40,10 @@ export default function Dashboard() {
 
   useEffect(() => {
     const request = loadDashboard()
-    request.then(setData).catch(() => setError('Dashboard data is unavailable right now.')).finally(() => setLoading(false))
+    request
+      .then((dashboardData) => setData((current) => ({ ...current, ...dashboardData })))
+      .catch(() => setError('Dashboard data is unavailable right now.'))
+      .finally(() => setLoading(false))
   }, [loadDashboard])
 
   const runAdminAction = async (kind) => {
@@ -77,6 +83,33 @@ export default function Dashboard() {
     }
   }
 
+  const reviewAuction = async (auction, approved) => {
+    if (!approved && !window.confirm(`Reject "${auction.title}"? This will cancel the auction.`)) return
+
+    setReviewingAuctionId(auction.id)
+    setApprovalFeedback(null)
+    try {
+      const { data: updatedAuction } = await dashboardService.setAuctionApproval(auction.id, approved)
+      setData((current) => ({
+        ...current,
+        auctions: current.auctions.map((item) => item.id === updatedAuction.id ? updatedAuction : item),
+      }))
+      setApprovalFeedback({
+        type: 'success',
+        text: approved
+          ? `"${updatedAuction.title}" is approved and visible to buyers.`
+          : `"${updatedAuction.title}" was rejected and cancelled.`,
+      })
+    } catch (requestError) {
+      setApprovalFeedback({
+        type: 'error',
+        text: errorMessage(requestError, 'The auction approval could not be updated.'),
+      })
+    } finally {
+      setReviewingAuctionId(null)
+    }
+  }
+
   const removeDeletedAuction = (auctionId) => {
     setData((current) => ({
       ...current,
@@ -85,6 +118,10 @@ export default function Dashboard() {
   }
 
   const title = role === 'ADMIN' ? 'Control room' : role === 'SELLER' ? 'Your auction house' : 'Your activity'
+  const pendingAuctions = role === 'ADMIN'
+    ? data.auctions.filter((auction) =>
+      !auction.approved && auction.status !== 'CANCELLED' && auction.status !== 'ENDED')
+    : []
   return (
     <main className="dashboard-page">
       <div className="dashboard-heading">
@@ -115,6 +152,47 @@ export default function Dashboard() {
                 <Stat label="All auctions" value={data.auctions.length} />
                 <Stat label="Active lots" value={data.auctions.filter((auction) => auction.status === 'ACTIVE').length} />
               </div>
+              <section className="dashboard-list auction-approvals" aria-labelledby="auction-approvals-title">
+                <div className="dashboard-list-heading">
+                  <div><p className="eyebrow">MODERATION</p><h2 id="auction-approvals-title">Pending auction approvals</h2></div>
+                  <span className="admin-user-count">{pendingAuctions.length} pending</span>
+                </div>
+                {approvalFeedback && (
+                  <p className={`approval-feedback ${approvalFeedback.type}`} role={approvalFeedback.type === 'error' ? 'alert' : 'status'}>
+                    {approvalFeedback.text}
+                  </p>
+                )}
+                {pendingAuctions.length
+                  ? pendingAuctions.map((auction) => (
+                    <div className="auction-approval-row" key={auction.id}>
+                      <div className="auction-approval-info">
+                        <p className="eyebrow">LOT #{auction.id} / {auction.status}</p>
+                        <Link to={`/auctions/${auction.id}`}>{auction.title}</Link>
+                        <span>Seller: {auction.sellerUsername}</span>
+                      </div>
+                      <strong>₹{auction.currentHighestBid || auction.startingPrice}</strong>
+                      <div className="auction-approval-actions">
+                        <button
+                          className="button button-dark"
+                          type="button"
+                          disabled={reviewingAuctionId !== null}
+                          onClick={() => reviewAuction(auction, true)}
+                        >
+                          {reviewingAuctionId === auction.id ? 'Saving…' : 'Approve'}
+                        </button>
+                        <button
+                          className="button button-danger-outline"
+                          type="button"
+                          disabled={reviewingAuctionId !== null}
+                          onClick={() => reviewAuction(auction, false)}
+                        >
+                          Reject
+                        </button>
+                      </div>
+                    </div>
+                  ))
+                  : <p className="state-message">There are no lots awaiting review.</p>}
+              </section>
               <AdminUserManagement
                 users={data.users}
                 currentAdminId={user?.id}

@@ -17,6 +17,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import com.eauction.entity.Auction;
 import com.eauction.entity.AuctionStatus;
 import com.eauction.entity.Bid;
+import com.eauction.entity.PaymentStatus;
 import com.eauction.entity.User;
 import com.eauction.repository.AuctionRepository;
 import com.eauction.repository.BidRepository;
@@ -50,6 +51,7 @@ class AuctionLifecycleServiceTest {
 
         assertEquals(AuctionStatus.ENDED, auction.getStatus());
         assertEquals(winner, auction.getWinner());
+        assertEquals(PaymentStatus.PENDING, auction.getPaymentStatus());
         verify(auctionRepository).findByIdForUpdate(auction.getId());
     }
 }

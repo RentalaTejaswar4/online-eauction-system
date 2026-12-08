@@ -9,6 +9,9 @@ export const dashboardService = {
   sendPasswordReset(id) { return api.post(`/admin/users/${id}/password-reset`) },
   deleteUser(id) { return api.delete(`/admin/users/${id}`) },
   auctions() { return api.get('/admin/auctions', { params: { size: 50 } }) },
+  setAuctionApproval(id, approved) {
+    return api.put(`/admin/auctions/${id}/approve`, null, { params: { approved } })
+  },
   deleteAuction(id) { return api.delete(`/admin/auctions/${id}`) },
   terminateAllAuctions() { return api.delete('/admin/auctions/terminate-all') },
   deleteAllAuctions() { return api.delete('/admin/auctions') },

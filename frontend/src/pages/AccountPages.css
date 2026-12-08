@@ -1,1 +1,26 @@
 .account-page { max-width: 1000px; width: calc(100% - 64px); margin: 0 auto; flex: 1; padding: 80px 0 100px; }.account-page > h1 { margin: 15px 0 60px; }.account-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10%; border-bottom: 1px solid var(--line); padding-bottom: 58px; }.account-form { display: grid; gap: 20px; }.account-form h2 { color: var(--ink); font: 600 30px var(--serif); margin: 0 0 8px; }.account-form label { color: var(--ink); font-size: 12px; font-weight: 700; }.account-form input { display: block; width: 100%; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--ink); font-size: 15px; margin-top: 8px; padding: 12px 0; outline: 0; }.account-form input:focus { border-color: var(--coral); }.account-logout { display: inline-flex; border: 0; background: transparent; cursor: pointer; margin-top: 30px; padding: 0; }.account-list { max-width: 900px; }.account-row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 20px; align-items: center; border-bottom: 1px solid var(--line); color: var(--ink); padding: 18px 0; text-decoration: none; }.account-row:hover strong { color: var(--coral); }.account-row span { font-size: 13px; font-weight: 700; }.account-row time { color: var(--muted); font: 10px var(--mono); }.account-row strong { font-size: 13px; }.bid-account-row { grid-template-columns: 1fr auto; }.bid-account-row > a { display: grid; grid-template-columns: 1fr 1fr auto; align-items: center; gap: 20px; color: var(--ink); text-decoration: none; }.bid-delete-button { padding: 9px 12px; }.seller-auction-item { display: flex; align-items: center; gap: 16px; border-bottom: 1px solid var(--line); }.seller-auction-row { flex: 1; grid-template-columns: 56px 1fr 1fr auto; border-bottom: 0; }.seller-auction-image { display: grid; place-items: center; width: 56px; height: 56px; overflow: hidden; background: var(--blush); color: var(--coral); font: 9px var(--mono); }.seller-auction-image img { width: 100%; height: 100%; object-fit: cover; }.account-page .success-message, .account-page .error-message { margin-top: 20px; }@media (max-width: 760px) { .account-page { width: calc(100% - 40px); padding-top: 55px; }.account-grid { display: block; }.account-form + .account-form { margin-top: 55px; }.account-row { grid-template-columns: 1fr auto; }.seller-auction-item { align-items: flex-start; gap: 10px; }.seller-auction-row { grid-template-columns: 56px 1fr auto; }.account-row time { grid-column: 1; grid-row: 2; }.account-row strong { grid-column: 2; grid-row: 1 / span 2; } }
+.won-auctions { margin: 0 0 68px; padding: 28px; border: 1px solid var(--line); background: var(--white); }
+.won-auctions-heading { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 22px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+.won-auctions-heading .eyebrow { margin-bottom: 8px; }
+.won-auctions-heading h2 { margin: 0; color: var(--ink); font: 600 32px/1.1 var(--serif); }
+.won-auctions-heading > p { max-width: 260px; margin: 0; color: var(--muted); font-size: 11px; line-height: 1.6; text-align: right; }
+.won-auction-list { display: grid; gap: 14px; }
+.won-auction-card { display: grid; grid-template-columns: 88px minmax(0, 1fr) auto; gap: 20px; align-items: center; padding: 16px; border: 1px solid var(--line); }
+.won-auction-image { display: grid; place-items: center; width: 88px; height: 88px; overflow: hidden; background: var(--blush); color: var(--coral); font: 10px var(--mono); text-decoration: none; }
+.won-auction-image img { width: 100%; height: 100%; object-fit: cover; }
+.won-auction-details { min-width: 0; }
+.won-auction-details .eyebrow { margin-bottom: 7px; }
+.won-auction-details h3 { margin: 0 0 9px; font: 600 21px/1.2 var(--serif); }
+.won-auction-details h3 a { color: var(--ink); text-decoration: none; }
+.won-auction-details h3 a:hover { color: var(--coral); }
+.winning-amount { margin: 0 0 10px; color: var(--muted); font-size: 12px; }
+.winning-amount strong { margin-left: 8px; color: var(--ink); font-size: 15px; }
+.payment-status { display: inline-flex; padding: 5px 8px; font: 10px var(--mono); text-transform: uppercase; }
+.payment-status.pending { background: #f6e8cd; color: #79550e; }
+.payment-status.paid { background: #e9edd6; color: #536018; }
+.payment-date { display: inline-block; margin: 0 0 0 10px; color: var(--muted); font-size: 10px; }
+.won-auction-card > .button { min-width: 180px; justify-content: space-between; }
+.payment-complete { color: #536018; font-size: 11px; font-weight: 700; }
+.payment-notice { margin: 0 0 16px; padding: 12px 14px; border-left: 3px solid var(--lime); background: #f2f4e8; color: var(--ink); font-size: 12px; line-height: 1.6; }
+.won-auctions > .error-message { margin: 0 0 16px; }
+@media (max-width: 760px) { .won-auctions { padding: 20px; }.won-auctions-heading { display: block; }.won-auctions-heading > p { margin-top: 12px; text-align: left; }.won-auction-card { grid-template-columns: 64px minmax(0, 1fr); gap: 14px; padding: 12px; }.won-auction-image { width: 64px; height: 64px; }.won-auction-card > .button, .payment-complete { grid-column: 1 / -1; width: 100%; }.payment-complete { padding: 12px 0; }.won-auction-details h3 { font-size: 18px; }}
