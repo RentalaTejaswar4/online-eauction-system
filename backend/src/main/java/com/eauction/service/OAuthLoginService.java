@@ -4,9 +4,9 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
 
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
 import org.springframework.security.oauth2.core.OAuth2Error;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -32,7 +32,7 @@ public class OAuthLoginService {
     private final AuctionService auctionService;
 
     public OAuthLoginService(OAuthAccountRepository oauthAccountRepository, UserRepository userRepository,
-            RoleRepository roleRepository, @LazyPasswordEncoder passwordEncoder, JwtService jwtService,
+            RoleRepository roleRepository, PasswordEncoder passwordEncoder, JwtService jwtService,
             AuctionService auctionService) {
         this.oauthAccountRepository = oauthAccountRepository;
         this.userRepository = userRepository;
