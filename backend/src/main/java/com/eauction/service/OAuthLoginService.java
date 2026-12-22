@@ -32,7 +32,7 @@ public class OAuthLoginService {
     private final AuctionService auctionService;
 
     public OAuthLoginService(OAuthAccountRepository oauthAccountRepository, UserRepository userRepository,
-            RoleRepository roleRepository, PasswordEncoder passwordEncoder, JwtService jwtService,
+            RoleRepository roleRepository, @LazyPasswordEncoder passwordEncoder, JwtService jwtService,
             AuctionService auctionService) {
         this.oauthAccountRepository = oauthAccountRepository;
         this.userRepository = userRepository;
