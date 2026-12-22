@@ -44,6 +44,9 @@ public class Auction {
     @Column(length = 500)
     private String imageUrl;
 
+    @Column(length = 500)
+    private String documentUrl;
+
     @Column(nullable = false, precision = 19, scale = 2)
     private BigDecimal startingPrice;
 
@@ -138,6 +141,14 @@ public class Auction {
 
     public void setImageUrl(String imageUrl) {
         this.imageUrl = imageUrl;
+    }
+
+    public String getDocumentUrl() {
+        return documentUrl;
+    }
+
+    public void setDocumentUrl(String documentUrl) {
+        this.documentUrl = documentUrl;
     }
 
     public BigDecimal getStartingPrice() {

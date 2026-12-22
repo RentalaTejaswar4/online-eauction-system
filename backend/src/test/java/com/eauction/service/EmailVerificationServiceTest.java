@@ -1,28 +1,29 @@
 package com.eauction.service;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
-
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.time.Instant;
 import java.util.HexFormat;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import org.mockito.Mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.mail.SimpleMailMessage;
-import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.http.HttpEntity;
+import org.springframework.web.client.RestTemplate;
 
 import com.eauction.entity.EmailVerificationToken;
 import com.eauction.entity.User;
@@ -40,29 +41,36 @@ class EmailVerificationServiceTest {
     private UserRepository userRepository;
 
     @Mock
-    private JavaMailSender mailSender;
+    private RestTemplate restTemplate;
 
     private EmailVerificationService service;
     private User user;
 
     @BeforeEach
     void setUp() {
-        service = new EmailVerificationService(tokenRepository, userRepository, mailSender,
-                "https://eauction.example/", "sender@outlook.com");
+        service = new EmailVerificationService(tokenRepository, userRepository, restTemplate,
+                "https://eauction.example/", "sender@outlook.com", "test-api-key");
         user = new User("bidder", "bidder@gmail.com", "password-hash", "Bid", "Der");
         user.setEmailVerified(false);
     }
 
-    @Test
+       @Test
     void sendsVerificationLinkToAnyValidRecipientDomain() {
+        String expectedUrl = "https://api." + "https://brevo.com";
+        when(restTemplate.postForEntity(eq(expectedUrl), any(HttpEntity.class), eq(String.class)))
+                .thenReturn(org.springframework.http.ResponseEntity.ok("ok"));
+
         service.sendVerificationEmail(user);
 
-        ArgumentCaptor<SimpleMailMessage> message = ArgumentCaptor.forClass(SimpleMailMessage.class);
-        verify(mailSender).send(message.capture());
-        assertEquals("bidder@gmail.com", message.getValue().getTo()[0]);
-        assertTrue(message.getValue().getText().contains("https://eauction.example/verify-email?token="));
+        ArgumentCaptor<HttpEntity> request = ArgumentCaptor.forClass(HttpEntity.class);
+        verify(restTemplate).postForEntity(eq(expectedUrl), request.capture(), eq(String.class));
+        Map<?, ?> body = (Map<?, ?>) request.getValue().getBody();
+        List<?> recipients = (List<?>) body.get("to");
+        assertEquals("bidder@gmail.com", ((Map<?, ?>) recipients.get(0)).get("email"));
+        assertTrue(((String) body.get("textContent")).contains("https://eauction.example/verify-email?token="));
         verify(tokenRepository).save(any(EmailVerificationToken.class));
     }
+
 
     @Test
     void validTokenVerifiesEmailAndIsConsumed() throws Exception {

@@ -12,6 +12,7 @@ export const dashboardService = {
   setAuctionApproval(id, approved) {
     return api.put(`/admin/auctions/${id}/approve`, null, { params: { approved } })
   },
+  approveAllAuctions() { return api.put('/admin/auctions/approve-all') },
   deleteAuction(id) { return api.delete(`/admin/auctions/${id}`) },
   terminateAllAuctions() { return api.delete('/admin/auctions/terminate-all') },
   deleteAllAuctions() { return api.delete('/admin/auctions') },

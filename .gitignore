@@ -1,5 +1,7 @@
 # Java / Maven
 backend/target/
+uploads/
+backend/uploads/
 *.class
 
 # Frontend

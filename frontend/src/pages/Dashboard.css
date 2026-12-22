@@ -61,6 +61,8 @@
 .auction-approvals { margin-bottom: 30px; }
 .auction-approvals .dashboard-list-heading { align-items: end; }
 .auction-approvals .dashboard-list-heading .eyebrow { margin-bottom: 6px; }
+.auction-approval-heading-actions { display: flex; align-items: center; gap: 12px; }
+.auction-approval-heading-actions .button { padding: 10px 12px; }
 .auction-approval-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 24px; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--line); }
 .auction-approval-info { display: grid; gap: 6px; min-width: 0; }
 .auction-approval-info .eyebrow { margin: 0; }
@@ -76,6 +78,7 @@
 .approval-feedback.error { color: #b83a32; }
 @media (max-width: 760px) {
   .auction-approvals .dashboard-list-heading { align-items: start; }
+  .auction-approval-heading-actions { flex-wrap: wrap; }
   .auction-approval-row { grid-template-columns: minmax(0, 1fr) auto; gap: 12px; }
   .auction-approval-row > strong { grid-column: 1; }
   .auction-approval-actions { grid-column: 1 / -1; }

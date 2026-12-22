@@ -8,6 +8,7 @@ A full-stack online auction platform built with React and Spring Boot. Buyers ca
 - Role-based access for `ADMIN`, `SELLER`, and `BUYER`
 - Auction lifecycle: `UPCOMING`, `ACTIVE`, `ENDED`, and `CANCELLED`
 - Auction search, category filtering, status filtering, and sorting
+- Seller image and supporting-document uploads for auction listings
 - Minimum bid increment validation
 - Seller self-bid prevention
 - Pessimistic locking for concurrent bids
@@ -31,7 +32,7 @@ A full-stack online auction platform built with React and Spring Boot. Buyers ca
 ```text
 React frontend
      |
-     | Axios / REST / JSON
+     | Axios / REST / JSON and multipart uploads
      v
 Spring Boot controllers
      v
@@ -86,6 +87,17 @@ To send from Gmail, enable 2-Step Verification and create an App Password for th
 
 Port `587` uses STARTTLS by default. For a provider that requires implicit TLS on port `465`, set `$env:SMTP_PORT="465"`, `$env:SMTP_STARTTLS="false"`, and `$env:SMTP_SSL="true"`. Use an app password where required, and ensure SMTP AUTH is enabled. Some organization accounts require OAuth2 or a mail relay instead of username/password SMTP; those require provider-specific credentials/configuration. Keep credentials in environment variables and never commit them. Email verification links expire after 24 hours; password-reset links expire after 30 minutes.
 
+Google and GitHub sign-up/sign-in are enabled by setting `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, and/or `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`. Set each provider's OAuth callback URL to `http://localhost:8080/login/oauth2/code/google` or `http://localhost:8080/login/oauth2/code/github` locally; in production, replace the origin with the public backend URL. Also set `FRONTEND_URL` and `CORS_ALLOWED_ORIGINS` to the public frontend origin. New social accounts receive the Buyer role. An existing non-administrator account is linked only when the provider supplies the same verified email address; administrator accounts continue to use administrator sign-in.
+
+For local development, provide the OAuth app values in the backend environment before starting the server:
+
+```powershell
+$env:GOOGLE_CLIENT_ID="your_google_client_id"
+$env:GOOGLE_CLIENT_SECRET="your_google_client_secret"
+$env:GITHUB_CLIENT_ID="your_github_client_id"
+$env:GITHUB_CLIENT_SECRET="your_github_client_secret"
+```
+
 Run the backend:
 
 ```powershell
@@ -93,6 +105,8 @@ mvn -f backend\pom.xml spring-boot:run
 ```
 
 The API runs at `http://localhost:8080`.
+
+Auction listings can include one JPG, PNG, or GIF image and one PDF, DOC, or DOCX document (each up to 10 MB). Files are stored in the backend process's `uploads` directory by default; set `AUCTION_UPLOAD_DIR` to use a persistent volume in deployment.
 
 ## Frontend Setup
 
@@ -126,6 +140,7 @@ npm run build
 
 - `POST /api/auth/register`
 - `POST /api/auth/login`
+- `GET /api/auth/oauth/providers`
 - `POST /api/auth/verify-email`
 - `POST /api/auth/forgot-password`
 - `POST /api/auth/reset-password`
@@ -144,6 +159,7 @@ npm run build
 - `POST /api/auctions`
 - `PUT /api/auctions/{id}`
 - `DELETE /api/auctions/{id}`
+- `GET /api/auction-files/{filename}`
 
 ### Bids
 
@@ -181,7 +197,7 @@ Add application screenshots here after running the frontend locally. Recommended
 
 ## Future Enhancements
 
-- Multipart image upload and cloud object storage
+- Cloud object storage for auction uploads
 - Email notifications for outbid and auction-ending events
 - WebSocket live bid updates
 - Payment and order settlement workflow

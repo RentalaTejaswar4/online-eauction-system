@@ -10,6 +10,7 @@ public record AuctionResponse(
         String title,
         String description,
         String imageUrl,
+        String documentUrl,
         BigDecimal startingPrice,
         BigDecimal minimumBidIncrement,
         BigDecimal currentHighestBid,

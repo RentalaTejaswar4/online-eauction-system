@@ -3,14 +3,19 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import useAuth from '../hooks/useAuth'
 import { errorMessage } from '../utils/errorMessage'
 import PasswordInput from '../components/PasswordInput'
+import SocialAuthButtons from '../components/SocialAuthButtons'
 
 export default function Login() {
+  const location = useLocation()
   const [credentials, setCredentials] = useState({ username: '', password: '' })
-  const [error, setError] = useState('')
+  const [error, setError] = useState(
+    new URLSearchParams(location.search).has('oauthError')
+      ? 'Social sign-in could not be completed. Check your provider account and try again.'
+      : '',
+  )
   const [submitting, setSubmitting] = useState(false)
   const { login } = useAuth()
   const navigate = useNavigate()
-  const location = useLocation()
 
   async function handleSubmit(event) {
     event.preventDefault()
@@ -45,6 +50,7 @@ export default function Login() {
         <button className="button button-dark" type="submit" disabled={submitting}>
           {submitting ? 'Signing in…' : <>Sign in <span>→</span></>}
         </button>
+        <SocialAuthButtons />
         <div className="auth-card-links">
           <p className="form-foot"><Link to="/forgot-password">Forgot your password?</Link></p>
           <p className="form-foot">New to the house? <Link to="/register">Create an account</Link></p>

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { auctionService } from '../services/auctionService'
 import { dashboardService } from '../services/dashboardService'
 import { errorMessage } from '../utils/errorMessage'
+import { mediaUrl } from '../services/mediaUrl'
 import './AccountPages.css'
 
 export default function MyBids() {
@@ -62,7 +63,7 @@ export default function MyBids() {
                 <article className="won-auction-card" key={auction.id}>
                   <Link className="won-auction-image" to={`/auctions/${auction.id}`} aria-label={`View ${auction.title}`}>
                     {auction.imageUrl
-                      ? <img src={auction.imageUrl} alt="" />
+                      ? <img src={mediaUrl(auction.imageUrl)} alt="" />
                       : <span>EA / {String(auction.id).padStart(2, '0')}</span>}
                   </Link>
                   <div className="won-auction-details">

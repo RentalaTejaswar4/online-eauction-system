@@ -5,6 +5,7 @@ import AdminUserManagement from '../components/AdminUserManagement'
 import useAuth from '../hooks/useAuth'
 import { dashboardService } from '../services/dashboardService'
 import { errorMessage } from '../utils/errorMessage'
+import { mediaUrl } from '../services/mediaUrl'
 import './Dashboard.css'
 
 function Stat({ label, value }) { return <div className="dashboard-stat"><span>{label}</span><strong>{value}</strong></div> }
@@ -19,6 +20,7 @@ export default function Dashboard() {
   const [actionMessage, setActionMessage] = useState('')
   const [reviewingAuctionId, setReviewingAuctionId] = useState(null)
   const [approvalFeedback, setApprovalFeedback] = useState(null)
+  const [approvingAllAuctions, setApprovingAllAuctions] = useState(false)
 
   const loadDashboard = useCallback(() => {
     const request = role === 'ADMIN'
@@ -110,6 +112,31 @@ export default function Dashboard() {
     }
   }
 
+  const approveAllAuctions = async () => {
+    if (!window.confirm('Approve all pending auctions? They will become visible to buyers.')) return
+
+    setApprovingAllAuctions(true)
+    setApprovalFeedback(null)
+    try {
+      const { data: result } = await dashboardService.approveAllAuctions()
+      setData((current) => ({
+        ...current,
+        auctions: current.auctions.map((auction) =>
+          !auction.approved && auction.status !== 'CANCELLED' && auction.status !== 'ENDED'
+            ? { ...auction, approved: true }
+            : auction),
+      }))
+      setApprovalFeedback({ type: 'success', text: result.message })
+    } catch (requestError) {
+      setApprovalFeedback({
+        type: 'error',
+        text: errorMessage(requestError, 'Pending auctions could not be approved.'),
+      })
+    } finally {
+      setApprovingAllAuctions(false)
+    }
+  }
+
   const removeDeletedAuction = (auctionId) => {
     setData((current) => ({
       ...current,
@@ -155,7 +182,17 @@ export default function Dashboard() {
               <section className="dashboard-list auction-approvals" aria-labelledby="auction-approvals-title">
                 <div className="dashboard-list-heading">
                   <div><p className="eyebrow">MODERATION</p><h2 id="auction-approvals-title">Pending auction approvals</h2></div>
-                  <span className="admin-user-count">{pendingAuctions.length} pending</span>
+                  <div className="auction-approval-heading-actions">
+                    <span className="admin-user-count">{pendingAuctions.length} pending</span>
+                    <button
+                      className="button button-dark"
+                      type="button"
+                      disabled={approvingAllAuctions || reviewingAuctionId !== null}
+                      onClick={approveAllAuctions}
+                    >
+                      {approvingAllAuctions ? 'Approving…' : 'Approve all pending'}
+                    </button>
+                  </div>
                 </div>
                 {approvalFeedback && (
                   <p className={`approval-feedback ${approvalFeedback.type}`} role={approvalFeedback.type === 'error' ? 'alert' : 'status'}>
@@ -175,7 +212,7 @@ export default function Dashboard() {
                         <button
                           className="button button-dark"
                           type="button"
-                          disabled={reviewingAuctionId !== null}
+                          disabled={approvingAllAuctions || reviewingAuctionId !== null}
                           onClick={() => reviewAuction(auction, true)}
                         >
                           {reviewingAuctionId === auction.id ? 'Saving…' : 'Approve'}
@@ -183,7 +220,7 @@ export default function Dashboard() {
                         <button
                           className="button button-danger-outline"
                           type="button"
-                          disabled={reviewingAuctionId !== null}
+                          disabled={approvingAllAuctions || reviewingAuctionId !== null}
                           onClick={() => reviewAuction(auction, false)}
                         >
                           Reject
@@ -256,4 +293,4 @@ export default function Dashboard() {
   )
 }
 
-function DashboardTable({ title, items, onAuctionDeleted }) { return <div className="dashboard-list"><div className="dashboard-list-heading"><p className="eyebrow">OVERVIEW</p><h2>{title}</h2></div>{items.slice(0, 8).map((item) => <div className="seller-dashboard-item" key={item.id}><Link className="dashboard-row seller-dashboard-row" to={`/auctions/${item.id}`}><span className="seller-dashboard-image">{item.imageUrl ? <img src={item.imageUrl} alt="" /> : `EA / ${String(item.id).padStart(2, '0')}`}</span><span>{item.title}</span><time>{item.status} / {item.bidCount || 0} bids</time><strong>{item.currentHighestBid ? `₹${item.currentHighestBid}` : `₹${item.startingPrice}`}</strong></Link><AuctionDeleteButton auction={item} onDeleted={onAuctionDeleted} /></div>)}</div> }
+function DashboardTable({ title, items, onAuctionDeleted }) { return <div className="dashboard-list"><div className="dashboard-list-heading"><p className="eyebrow">OVERVIEW</p><h2>{title}</h2></div>{items.slice(0, 8).map((item) => <div className="seller-dashboard-item" key={item.id}><Link className="dashboard-row seller-dashboard-row" to={`/auctions/${item.id}`}><span className="seller-dashboard-image">{item.imageUrl ? <img src={mediaUrl(item.imageUrl)} alt="" /> : `EA / ${String(item.id).padStart(2, '0')}`}</span><span>{item.title}</span><time>{item.status} / {item.bidCount || 0} bids</time><strong>{item.currentHighestBid ? `₹${item.currentHighestBid}` : `₹${item.startingPrice}`}</strong></Link><AuctionDeleteButton auction={item} onDeleted={onAuctionDeleted} /></div>)}</div> }

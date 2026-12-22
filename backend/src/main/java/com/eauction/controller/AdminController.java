@@ -85,6 +85,12 @@ public class AdminController {
         return auctionService.setApproval(auctionId, approved);
     }
 
+    @PutMapping("/auctions/approve-all")
+    public MessageResponse approveAllAuctions() {
+        int approvedCount = auctionService.adminApprovePendingAuctions();
+        return new MessageResponse("Approved " + approvedCount + " pending auctions.");
+    }
+
     @DeleteMapping("/auctions/{auctionId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteAuction(@PathVariable Long auctionId) {

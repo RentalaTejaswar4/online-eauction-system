@@ -58,7 +58,7 @@ public class AuctionService {
         auction.setStatus(request.startTime().isAfter(Instant.now())
                 ? AuctionStatus.UPCOMING
                 : AuctionStatus.ACTIVE);
-        auction.setApproved(false);
+        auction.setApproved(true);
         return toResponse(auctionRepository.save(auction));
     }
 
@@ -136,6 +136,14 @@ public class AuctionService {
         return toResponse(auction);
     }
 
+    public int adminApprovePendingAuctions() {
+        List<Auction> pendingAuctions = auctionRepository.findByApprovedFalseAndStatusIn(
+                List.of(AuctionStatus.ACTIVE, AuctionStatus.UPCOMING));
+        pendingAuctions.forEach(auction -> auction.setApproved(true));
+        auctionRepository.saveAll(pendingAuctions);
+        return pendingAuctions.size();
+    }
+
     public void adminCancel(Long auctionId) {
         Auction auction = getAuction(auctionId);
         auction.setStatus(AuctionStatus.CANCELLED);
@@ -171,8 +179,16 @@ public class AuctionService {
         if (auction.getStatus() != AuctionStatus.UPCOMING || !Instant.now().isBefore(auction.getStartTime())) {
             throw new IllegalStateException("Only auctions that have not started can be updated");
         }
+        String existingImageUrl = auction.getImageUrl();
+        String existingDocumentUrl = auction.getDocumentUrl();
         applyRequest(auction, request, getCategory(request.categoryId()));
-        auction.setApproved(false);
+        if (request.imageUrl() == null) {
+            auction.setImageUrl(existingImageUrl);
+        }
+        if (request.documentUrl() == null) {
+            auction.setDocumentUrl(existingDocumentUrl);
+        }
+        auction.setApproved(true);
         return toResponse(auctionRepository.save(auction));
     }
 
@@ -194,6 +210,7 @@ public class AuctionService {
         auction.setTitle(request.title().trim());
         auction.setDescription(request.description().trim());
         auction.setImageUrl(request.imageUrl());
+        auction.setDocumentUrl(request.documentUrl());
         auction.setStartingPrice(request.startingPrice());
         auction.setMinimumBidIncrement(request.minimumBidIncrement());
         auction.setStartTime(request.startTime());
@@ -223,6 +240,7 @@ public class AuctionService {
         User winner = auction.getWinner();
         return new AuctionResponse(
                 auction.getId(), auction.getTitle(), auction.getDescription(), auction.getImageUrl(),
+                auction.getDocumentUrl(),
                 auction.getStartingPrice(), auction.getMinimumBidIncrement(), highestBid.map(com.eauction.entity.Bid::getAmount).orElse(null),
                 bidRepository.countByAuctionId(auction.getId()), auction.getStartTime(), auction.getEndTime(),
                 auction.getStatus(), auction.isApproved(), auction.getSeller().getId(), auction.getSeller().getUsername(),

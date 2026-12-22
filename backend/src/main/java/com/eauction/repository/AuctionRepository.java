@@ -28,6 +28,8 @@ public interface AuctionRepository extends JpaRepository<Auction, Long> {
 
     Page<Auction> findByApprovedTrueAndStatus(AuctionStatus status, Pageable pageable);
 
+    List<Auction> findByApprovedFalseAndStatusIn(List<AuctionStatus> statuses);
+
     Page<Auction> findBySellerId(Long sellerId, Pageable pageable);
 
         Page<Auction> findAllByOrderByCreatedAtDesc(Pageable pageable);

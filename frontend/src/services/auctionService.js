@@ -7,6 +7,8 @@ export const auctionService = {
   wonAuctions() { return api.get('/auctions/won') },
   demoPayment(id) { return api.post(`/auctions/${id}/demo-payment`) },
   placeBid(id, amount) { return api.post(`/auctions/${id}/bids`, { amount: Number(amount) }) },
-  create(details) { return api.post('/auctions', details) },
+  create(details) {
+    return api.post('/auctions', details, { headers: { 'Content-Type': 'multipart/form-data' } })
+  },
   delete(id) { return api.delete(`/auctions/${id}`) },
 }

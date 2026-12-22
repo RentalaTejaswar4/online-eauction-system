@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import useAuth from '../hooks/useAuth'
 import { errorMessage } from '../utils/errorMessage'
 import PasswordInput from '../components/PasswordInput'
+import SocialAuthButtons from '../components/SocialAuthButtons'
 
 const initialForm = { username: '', email: '', password: '', firstName: '', lastName: '', accountType: 'BUYER' }
 
@@ -52,6 +53,7 @@ export default function Register() {
             <h2>Create your account</h2>
             <p>It only takes a moment to get started.</p>
           </div>
+          <SocialAuthButtons />
           <div className="form-row">
             <label htmlFor="register-first-name">First name<input id="register-first-name" autoComplete="given-name" required value={form.firstName} onChange={(event) => update('firstName', event.target.value)} /></label>
             <label htmlFor="register-last-name">Last name<input id="register-last-name" autoComplete="family-name" required value={form.lastName} onChange={(event) => update('lastName', event.target.value)} /></label>

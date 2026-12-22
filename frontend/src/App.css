@@ -216,6 +216,68 @@
 .registration-confirmation .success-message strong {
   overflow-wrap: anywhere;
 }
+.social-auth {
+  display: grid;
+  gap: 12px;
+}
+.social-auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  color: var(--muted);
+  font: 10px var(--mono);
+  text-transform: uppercase;
+}
+.social-auth-divider::before,
+.social-auth-divider::after {
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+  content: '';
+}
+.social-auth-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+}
+.social-auth-button {
+  display: flex;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  transition: border-color .18s ease, background .18s ease;
+}
+.social-auth-button:hover,
+.social-auth-button:focus-visible {
+  border-color: var(--coral);
+  background: var(--blush);
+}
+.social-auth-message {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.oauth-callback {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 16px;
+  min-height: 55vh;
+}
+.oauth-callback h1 {
+  margin-bottom: 0;
+}
+.oauth-callback .button {
+  margin-top: 8px;
+}
 @media (max-width: 760px) {
   .auth-page.auth-page-enhanced {
     display: grid;

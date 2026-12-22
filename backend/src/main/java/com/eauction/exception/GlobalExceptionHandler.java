@@ -12,6 +12,7 @@ import org.springframework.security.authentication.DisabledException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.dao.DataIntegrityViolationException;
 
@@ -35,6 +36,16 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(InvalidBidException.class)
     public ResponseEntity<ApiErrorResponse> handleInvalidBid(InvalidBidException exception) {
         return response(HttpStatus.UNPROCESSABLE_ENTITY, exception.getMessage());
+    }
+
+    @ExceptionHandler(InvalidAuctionFileException.class)
+    public ResponseEntity<ApiErrorResponse> handleInvalidAuctionFile(InvalidAuctionFileException exception) {
+        return response(HttpStatus.BAD_REQUEST, exception.getMessage());
+    }
+
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<ApiErrorResponse> handleUploadTooLarge(MaxUploadSizeExceededException exception) {
+        return response(HttpStatus.PAYLOAD_TOO_LARGE, "Each auction file must be 10 MB or smaller");
     }
 
     @ExceptionHandler(IllegalStateException.class)
