@@ -56,7 +56,8 @@ class EmailVerificationServiceTest {
 
        @Test
     void sendsVerificationLinkToAnyValidRecipientDomain() {
-        String expectedUrl = "https://api." + "https://brevo.com";
+        String expectedUrl = String.join("", "https://", "api.", "brevo.com", "/v3/smtp/email");
+
 
         when(restTemplate.postForEntity(eq(expectedUrl), any(HttpEntity.class), eq(String.class)))
                 .thenReturn(org.springframework.http.ResponseEntity.ok("ok"));
