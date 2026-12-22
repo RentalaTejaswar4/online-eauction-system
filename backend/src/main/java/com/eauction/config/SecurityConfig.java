@@ -2,20 +2,21 @@ package com.eauction.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Lazy;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
-import org.springframework.http.HttpMethod;
-import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 import com.eauction.security.GitHubOAuth2UserService;
+import com.eauction.security.JwtAuthenticationFilter;
 import com.eauction.security.OAuthLoginFailureHandler;
 import com.eauction.security.OAuthLoginSuccessHandler;
-import com.eauction.security.JwtAuthenticationFilter;
 
 @Configuration
 @EnableWebSecurity
@@ -30,7 +31,7 @@ public class SecurityConfig {
     public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter,
             GitHubOAuth2UserService gitHubOAuth2UserService,
             OAuthLoginSuccessHandler oauthLoginSuccessHandler,
-            OAuthLoginFailureHandler oauthLoginFailureHandler) {
+            @Lazy OAuthLoginFailureHandler oauthLoginFailureHandler) {
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
         this.gitHubOAuth2UserService = gitHubOAuth2UserService;
         this.oauthLoginSuccessHandler = oauthLoginSuccessHandler;
