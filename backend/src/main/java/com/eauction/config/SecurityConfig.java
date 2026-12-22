@@ -30,7 +30,7 @@ public class SecurityConfig {
 
     public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter,
             GitHubOAuth2UserService gitHubOAuth2UserService,
-            OAuthLoginSuccessHandler oauthLoginSuccessHandler,
+            @Lazy OAuthLoginSuccessHandler oauthLoginSuccessHandler,
             @Lazy OAuthLoginFailureHandler oauthLoginFailureHandler) {
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
         this.gitHubOAuth2UserService = gitHubOAuth2UserService;
