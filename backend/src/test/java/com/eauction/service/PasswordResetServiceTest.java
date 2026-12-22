@@ -1,30 +1,32 @@
 package com.eauction.service;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
-import static org.mockito.Mockito.when;
-
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.time.Instant;
 import java.util.HexFormat;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import org.mockito.Mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.mail.SimpleMailMessage;
-import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.web.client.RestTemplate;
 
 import com.eauction.entity.PasswordResetToken;
 import com.eauction.entity.User;
@@ -34,6 +36,8 @@ import com.eauction.repository.UserRepository;
 
 @ExtendWith(MockitoExtension.class)
 class PasswordResetServiceTest {
+
+    private static final String BREVO_API_URL = String.join("", "https://", "api.", "brevo.com", "/v3/smtp/email");
 
     @Mock
     private UserRepository userRepository;
@@ -45,29 +49,33 @@ class PasswordResetServiceTest {
     private PasswordEncoder passwordEncoder;
 
     @Mock
-    private JavaMailSender mailSender;
+    private RestTemplate restTemplate;
 
     private PasswordResetService service;
     private User user;
 
     @BeforeEach
     void setUp() {
-        service = new PasswordResetService(userRepository, tokenRepository, passwordEncoder, mailSender,
-                "https://eauction.example/", "no-reply@eauction.example");
+        service = new PasswordResetService(userRepository, tokenRepository, passwordEncoder, restTemplate,
+                "https://eauction.example", "no-reply@eauction.example", "test-api-key");
         user = new User("bidder", "bidder@example.com", "old-hash", "Bid", "Der");
     }
 
     @Test
     void requestResetSendsTimeLimitedLinkForMatchingEmail() {
         when(userRepository.findByEmailIgnoreCase("bidder@example.com")).thenReturn(Optional.of(user));
+        when(restTemplate.postForEntity(eq(BREVO_API_URL), any(HttpEntity.class), eq(String.class)))
+                .thenReturn(ResponseEntity.ok("ok"));
 
         service.requestReset("bidder@example.com");
 
-        ArgumentCaptor<SimpleMailMessage> message = ArgumentCaptor.forClass(SimpleMailMessage.class);
-        verify(mailSender).send(message.capture());
-        assertEquals("bidder@example.com", message.getValue().getTo()[0]);
-        assertEquals("no-reply@eauction.example", message.getValue().getFrom());
-        assertTrue(message.getValue().getText().contains("https://eauction.example/reset-password?token="));
+        ArgumentCaptor<HttpEntity> request = ArgumentCaptor.forClass(HttpEntity.class);
+        verify(restTemplate).postForEntity(eq(BREVO_API_URL), request.capture(), eq(String.class));
+        Map<?, ?> body = (Map<?, ?>) request.getValue().getBody();
+        List<?> recipients = (List<?>) body.get("to");
+        assertEquals("bidder@example.com", ((Map<?, ?>) recipients.get(0)).get("email"));
+        assertEquals("no-reply@eauction.example", ((Map<?, ?>) body.get("sender")).get("email"));
+        assertTrue(((String) body.get("textContent")).contains("/reset-password?token="));
         verify(tokenRepository).deleteByUser(user);
         verify(tokenRepository).save(any(PasswordResetToken.class));
     }
@@ -78,7 +86,7 @@ class PasswordResetServiceTest {
 
         service.requestReset("missing@example.com");
 
-        verifyNoInteractions(mailSender, tokenRepository);
+        verifyNoInteractions(restTemplate, tokenRepository);
     }
 
     @Test
