@@ -32,7 +32,8 @@ import com.eauction.repository.UserRepository;
 public class EmailVerificationService {
 
     private static final Duration TOKEN_LIFETIME = Duration.ofHours(24);
-    private static final String BREVO_API_URL = "https://brevo.com" + "/v3/smtp/email";
+    private static final String BREVO_API_URL = "https://api." + "https://brevo.com";
+
     private final EmailVerificationTokenRepository tokenRepository;
     private final UserRepository userRepository;
     private final RestTemplate restTemplate;
